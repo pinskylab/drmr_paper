@@ -59,12 +59,18 @@ patches where the species was not detected. Please report the number of such
 combinations and, where necessary, account for them as missing observations in
 model fitting and predictive evaluation.
 
+> Thank you for the heads up. We missed that, and have implemented the suggested
+> fixes. Specifically, we set the response variable to `NA` when `n_routes = 0`
+> (no visits to a site)
+
 Relatedly, the response variable for the woodpecker example appears to be
 calculated by dividing the aggregated counts by patch area, while the number of
 surveyed routes enters only the binary component of the hurdle model. Please
 clarify whether the counts are already standardized for survey effort and, if
 not, how differences in effort affect the interpretation of positive densities
 and the estimated demographic relationships.
+
+> Working on it.
 
 ## 2. Calculation of predictive performance
 
@@ -73,9 +79,13 @@ although the prediction intervals are defined by the 5th and 95th
 percentiles. Please correct this to alpha = 0.1 and update Table 5 and its
 interpretation accordingly.
 
+> Fixed, thank you.
+
 The RMSE values reported in the response to Reviewer 2 also appear to correspond
 to the squared RMSE values in Table 4. Please confirm this and ensure that the
 performance metrics and their interpretation are consistent.
+
+> Working on it.
 
 ## 3. Consistency between the manuscript and analysis scripts
 
@@ -86,8 +96,13 @@ effect on density rather than recruitment, and a linear survival response in the
 combined recruitment–survival model. Please also specify which models were used
 to derive the reported temperature optima for recruitment and survival.
 
+> Fixed the hold-out years; need to be more specific about which model to be
+> used.
+
 In the summer flounder example, please check the transformation used for the
 prior on the AR(1) parameter and include the areas argument in the example code.
+
+> DOuble-checking.
 
 ## 4. Interpretation of the hurdle model and demographic parameters
 
@@ -104,6 +119,8 @@ conditions. Please briefly acknowledge that practical identifiability may vary
 with the information content of the data and the model configuration. No
 additional simulation experiments are required.
 
+> Great point.
+
 ## 5. Minor documentation and reproducibility issues
 
 The implementation correctly handles isolated patches in the movement routine
@@ -112,6 +129,8 @@ update the mathematical description in the manuscript to reflect these
 details. In addition, please check the default value of rho_mu in the example
 code and correct the undefined object fit_single_all in 05-sim-recovery.R (line
 200).
+
+> `sim_toggles` is currently taken from the global environment. Fix that.
 
 Finally, please ensure that the final package version, documentation, data and
 analysis scripts are consistent with the manuscript and that the scripts can be
