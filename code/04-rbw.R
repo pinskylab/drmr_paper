@@ -26,7 +26,10 @@ my_map <- st_read("data/birds/shape/grid.shp") |>
          .before = "geometry")
 
 my_dt <- my_dt |>
-  mutate(id = as.integer(factor(id)),) |>
+  mutate(id = as.integer(factor(id)),
+         y = if_else(n_routes == 0, NA_real_, y),
+         count = if_else(n_routes == 0, NA_real_, count),
+         n_obs = if_else(n_routes == 0, NA_real_, n_obs)) |>
   arrange(id, year) |>
   left_join(select(st_drop_geometry(my_map),
                  - area), by = "id")
@@ -44,7 +47,7 @@ areas |>
 ##--- splitting data for validation ----
 
 ## reserving 5 years for forecast assessment
-first_year_forecast <- max(my_dt$year) - 5
+first_year_forecast <- max(my_dt$year) - 5 + 1
 
 ## "year to id"
 first_id_forecast <-
@@ -442,9 +445,10 @@ bind_rows(
                        "out-of-sample")) |>
   mutate(bias = dens - q50) |>
   mutate(rmse = bias * bias) |>
-  mutate(is = int_score(dens, l = q5, u = q95, alpha = .2)) |>
+  mutate(is = int_score(dens, l = q5, u = q95, alpha = .1)) |>
   ungroup() |>
   group_by(type, model) |>
+  ## double-check these calculations
   summarise(across(rmse:is, mean)) |>
   ungroup() |>
   mutate(rmse = 10 * sqrt(rmse)) |>
