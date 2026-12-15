@@ -289,7 +289,7 @@ summary(drm_surv, probs = c(.1, .9))
 
 drm_rs <-
   update(drm_rec,
-         formula_surv = ~ 1 + c_tavg,
+         formula_surv = ~ 1 + c_tavg + I(c_tavg * c_tavg),
          .priors = list(pr_zeta_a = 7, pr_zeta_b = 3))
 
 mcmc_diag(drm_rs) |>
@@ -449,7 +449,7 @@ bind_rows(
   ungroup() |>
   group_by(type, model) |>
   ## double-check these calculations
-  summarise(across(rmse:is, mean)) |>
+  summarise(across(rmse:is, \(x) mean(x, na.rm = TRUE))) |>
   ungroup() |>
   mutate(rmse = 10 * sqrt(rmse)) |>
   rename_all(toupper) |>
@@ -565,7 +565,7 @@ ggsave(filename = "overleaf/img/rec_surv_rbw.pdf",
 ##--- ** SST that optimizes recruitment ----
 
 betas_rec <-
-  draws(drm_rec, variables = "beta_r",
+  draws(drm_rs, variables = "beta_r",
         format = "matrix")
 
 max_quad_x(betas_rec[, 2], betas_rec[, 3],
@@ -573,6 +573,8 @@ max_quad_x(betas_rec[, 2], betas_rec[, 3],
   apply(2, quantile, probs = c(.05, .5, .95))
 
 ##--- ** SBT that maximizes surival ----
+##--- In order to run `max_quad_x`, the explanatory variable needs to have a
+##---   quadrativ term as well ----
 
 betas_surv <-
   draws(drm_surv, variables = "beta_s",
