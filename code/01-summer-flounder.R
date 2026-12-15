@@ -176,14 +176,16 @@ drm_rec <-
           ages_movement = c(0, 0,
                             rep(1, 12),
                             0, 0), ## ages allowed to move
-          .toggles = list(ar_re = "rec",
+          .toggles = list(rho_mu = 1,
+                          ar_re = "rec",
                           movement = 1,
                           est_surv = 1,
                           est_init = 0,
                           minit = 1),
           .priors = list(pr_zeta_a = 7, pr_zeta_b = 3,
-                         pr_alpha_mu = tanh(0.42),
+                         pr_alpha_mu = atanh(0.42),
                          pr_alpha_sd = 0.25),
+          algorithm = "nuts",
           algo_args = list(parallel_chains = 4))
 
 sdm_aux <-
@@ -444,7 +446,7 @@ bind_rows(
   ## mutate(across(where(is.numeric), \(x) x * 1000)) |>
   print() |>
   xtable::xtable(caption = "Forecasting skill according to different metrics",
-                 digits = 3) |>
+                 digits = 2) |>
   print(include.rownames = FALSE)
 
 ##--- Figure 2 ----
