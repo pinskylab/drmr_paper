@@ -80,7 +80,10 @@ at `data/birds/processed.rds`.
     2.  `chelsa-download.sh`: A `bash` script to download and crop
         [CHELSA](https://chelsa-climate.org/) air temperature data.
     3.  `code/03-chelsa-env4bbs.R`: Aggregates the temperature data and creates
-        the final `processed.parquet` file.
+        the final `processed.rds` file.
+
+    These optional scripts need packages that are not in the `renv` lockfile:
+    `bbsBayes2`, `nngeo`, `rnaturalearth`, `rnaturalearthhires`, and `terra`.
 
 
 ### Notes on Reproducibility
@@ -94,17 +97,17 @@ using an identical computational environment.
 
 The analyses were conducted on a macOS machine with the following specifications:
 
-  * **Processor**: Apple M2 Pro
-  * **Memory**: 16GB RAM
+  * **Processor**: Apple M3 Pro
+  * **Memory**: 18GB RAM
 
 The R session information is provided below for full reproducibility.
 ```
 > sessionInfo()
-#> R version 4.4.1 (2024-06-14)
-#> Platform: aarch64-apple-darwin20
-#> Running under: macOS 15.5
+#> R version 4.6.1 (2026-06-24)
+#> Platform: aarch64-apple-darwin23
+#> Running under: macOS Tahoe 26.6.2
 #>
 #> Matrix products: default
-#> BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Vers#> ions/A/libBLAS.dylib 
-#> LAPACK: /Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.0
+#> BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+#> LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
 ```

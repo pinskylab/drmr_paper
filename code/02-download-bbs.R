@@ -4,11 +4,15 @@ library(dplyr)
 
 ##--- selecting species ----
 
-fetch_bbs_data(level = "stop")
+bbs_release <- 2024
+
+if (!have_bbs_data(level = "state", release = bbs_release))
+  fetch_bbs_data(level = "state", release = bbs_release)
 
 species <- "Red-bellied Woodpecker"
 
-s <- stratify(by = "latlong", species = species)
+s <- stratify(by = "latlong", species = species,
+              release = bbs_release)
 
 p <- prepare_data(s, min_n_routes = 1)
 
@@ -27,134 +31,141 @@ my_dt |>
   st_geometry() |>
   plot()
 
-## convex hull of the observations (to define study region)
-c_hull_pts <-
-  my_dt |>
-  st_as_sf(coords = c("longitude", "latitude"),
-           crs = st_crs("epsg:4326")) |>
-  st_geometry() |>
-  st_union() |>
-  st_convex_hull()
+##--- study region and grid ----
 
-## this region will be used to crop the environmental data
-st_write(c_hull_pts, dsn = "data/birds/shape/window.shp")
+## The grid is built only once, because the environmental data were extracted for it.
+grid_file <- "data/birds/shape/grid.shp"
 
-##--- Maine Map -----
+if (!file.exists(grid_file)) {
 
-states <-
-  rnaturalearth::ne_states(
-                     country = c("United States of America"),
-                     returnclass = "sf",
-                     spat_object = rnaturalearthhires::states10
-                 ) |>
-  st_transform("epsg:4326")
+  ## convex hull of the observations (to define study region)
+  c_hull_pts <-
+    my_dt |>
+    st_as_sf(coords = c("longitude", "latitude"),
+             crs = st_crs("epsg:4326")) |>
+    st_geometry() |>
+    st_union() |>
+    st_convex_hull()
 
-states <-
-  states[st_intersects(states, c_hull_pts,
-                       sparse = FALSE)[, 1], ] |>
-  ## st_geometry() |>
-  st_simplify(dTolerance = 2000) |>
-  select(iso_a2, code_local, region, name)
+  ## this region will be used to crop the environmental data
+  st_write(c_hull_pts, dsn = "data/birds/shape/window.shp")
 
-states_merged <-
-  states |>
-  st_geometry() |>
-  st_cast("POLYGON") |>
-  st_union() |>
-  st_make_valid() |>
-  nngeo::st_remove_holes() |>
-  st_simplify(dTolerance = 5000)
+  ##--- Maine Map -----
 
-## climate: https://chelsa-climate.org/
+  states <-
+    rnaturalearth::ne_states(
+                       country = c("United States of America"),
+                       returnclass = "sf",
+                       spat_object = rnaturalearthhires::states10
+                   ) |>
+    st_transform("epsg:4326")
 
-##--- creating grid ----
+  states <-
+    states[st_intersects(states, c_hull_pts,
+                         sparse = FALSE)[, 1], ] |>
+    ## st_geometry() |>
+    st_simplify(dTolerance = 2000) |>
+    select(iso_a2, code_local, region, name)
 
-my_grid <- st_make_grid(x = c_hull_pts, n = c(10, 10))
+  states_merged <-
+    states |>
+    st_geometry() |>
+    st_cast("POLYGON") |>
+    st_union() |>
+    st_make_valid() |>
+    nngeo::st_remove_holes() |>
+    st_simplify(dTolerance = 5000)
 
-filter_grid <-
-  st_within(my_grid,
-            c_hull_pts,
-            sparse = FALSE)
+  ## climate: https://chelsa-climate.org/
 
-my_grid <- st_intersection(my_grid, states_merged)
+  ##--- creating grid ----
 
-plot(states_merged)
-plot(my_grid, col = scales::alpha(2, .2),
-     add = TRUE)
+  my_grid <- st_make_grid(x = c_hull_pts, n = c(10, 10))
 
-filter_grid <-
-  st_intersects(my_grid,
-                states_merged,
-                sparse = FALSE)
+  filter_grid <-
+    st_within(my_grid,
+              c_hull_pts,
+              sparse = FALSE)
 
-plot(my_grid[filter_grid[, 1], ],
-     col = scales::alpha(4, .2),
-     add = TRUE)
+  my_grid <- st_intersection(my_grid, states_merged)
 
-my_grid <- my_grid[filter_grid[, 1]]
+  plot(states_merged)
+  plot(my_grid, col = scales::alpha(2, .2),
+       add = TRUE)
 
-plot(my_grid, col = scales::alpha(4, .2),
-     add = TRUE)
+  filter_grid <-
+    st_intersects(my_grid,
+                  states_merged,
+                  sparse = FALSE)
+
+  plot(my_grid[filter_grid[, 1], ],
+       col = scales::alpha(4, .2),
+       add = TRUE)
+
+  my_grid <- my_grid[filter_grid[, 1]]
+
+  plot(my_grid, col = scales::alpha(4, .2),
+       add = TRUE)
+
+  ##--- cells and their areas ----
+
+  my_grid <-
+    my_grid |>
+    st_as_sf() |>
+    mutate(id = row_number(),
+           .before = x) |>
+    st_cast("MULTIPOLYGON") |>
+    st_cast("POLYGON") |>
+    filter(st_area(x) > quantile(st_area(my_grid), .3)) |>
+    mutate(id = row_number(),
+           .before = x) |>
+    mutate(area = units::drop_units(units::set_units(st_area(x),
+                                                     "km^2")),
+           .before = "x")
+
+  st_geometry(my_grid) <- "geometry"
+
+  rownames(my_grid) <- NULL
+
+  my_map <- my_grid
+
+  st_write(obj = my_map, grid_file)
+}
+
+my_map <- st_read(grid_file)
 
 ##--- counting events per cell ----
 
+surveys <-
+  s$routes_strata |>
+  filter(country_num == 840) |>
+  left_join(select(s$birds_strata,
+                   route, rpid, year, count = species_total),
+            by = c("route", "rpid", "year")) |>
+  mutate(count = tidyr::replace_na(count, 0)) |>
+  st_as_sf(coords = c("longitude", "latitude"),
+           crs = st_crs("epsg:4326")) |>
+  st_transform(st_crs(my_map))
+
 my_grid <-
-  my_grid |>
-  st_as_sf() |>
-  mutate(id = row_number(),
-         .before = x) |>
-  st_cast("MULTIPOLYGON") |>
-  st_cast("POLYGON") |>
-  filter(st_area(x) > quantile(st_area(my_grid), .3)) |>
-  mutate(id = row_number(),
-         .before = x) |>
-  mutate(area = units::drop_units(units::set_units(st_area(x),
-                                                   "km^2")),
-         .before = "x")
-
-st_geometry(my_grid) <- "geometry"
-
-rownames(my_grid) <- NULL
-
-my_map <- my_grid
-
-st_write(obj = my_map, "data/birds/shape/grid.shp")
-
-year_id <- expand.grid(id = my_grid$id,
-                       year = sort(unique(my_dt$year)))
-
-my_grid <- st_join(my_grid,
-                   st_as_sf(my_dt,
-                            coords = c("longitude",
-                                       "latitude"),
-                            crs = st_crs("epsg:4326")),
-                   st_contains) |>
+  st_join(select(my_map, id),
+          select(surveys, route, year, count),
+          st_contains) |>
+  st_drop_geometry() |>
   filter(!is.na(year)) |>
-  st_drop_geometry()
+  group_by(id, year) |>
+  summarise(n_routes = n_distinct(route),
+            n_obs = n_distinct(route[count > 0]),
+            count = sum(count),
+            .groups = "drop")
 
-rownames(my_grid) <- NULL
-
-my_grid <- my_grid |>
-  group_by(id, year, 
-           .drop = FALSE) |>
-  summarise(count = sum(count, na.rm = TRUE),
-            n_routes = sum(n_routes, na.rm = TRUE),
-            n_obs = sum(n_obs, na.rm = TRUE),
-            n_obs_sites = sum(n_obs_sites, na.rm = TRUE),
-            n_obs_sites = sum(n_obs_sites, na.rm = TRUE),
-            mean_obs = mean(mean_obs, na.rm = TRUE),
-            non_zero_weight = sum(non_zero_weight, na.rm = TRUE)) |>
-  ungroup() |>
-  mutate()
-
-my_grid <- year_id |>
-  filter(between(year, left = 1980, right = 2019)) |>
+## patch-years without surveys have `n_routes = 0` and missing counts
+my_grid <-
+  expand.grid(id = my_map$id,
+              year = 1980:2019) |>
   left_join(my_grid, by = c("id", "year")) |>
-  as_tibble()
-
-my_grid <- my_grid |>
-  mutate(across(count:non_zero_weight,
-                .fns = \(x) tidyr::replace_na(x, 0)))
+  as_tibble() |>
+  mutate(n_routes = tidyr::replace_na(n_routes, 0))
 
 my_grid <- my_grid |>
   left_join(st_drop_geometry(my_map),

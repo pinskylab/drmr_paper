@@ -443,7 +443,6 @@ bind_rows(
   rename("Model" = "MODEL",
          "IS (90%)" = "IS") |>
   arrange(desc(TYPE), RMSE) |>
-  ## mutate(across(where(is.numeric), \(x) x * 1000)) |>
   print() |>
   xtable::xtable(caption = "Forecasting skill according to different metrics",
                  digits = 2) |>
