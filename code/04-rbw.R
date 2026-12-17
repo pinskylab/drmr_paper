@@ -44,7 +44,7 @@ areas <- polygons |>
 areas |>
   summary()
 
-##--- percentage of zeros and missing ----
+##--- zeros and missing ----
 
 my_dt |>
   summarise(zeros =
@@ -53,6 +53,8 @@ my_dt |>
             missing =
               sprintf("%d (%.2f)", sum(is.na(y)),
                       100 * mean(is.na(y))))
+
+with(my_dt, cor.test(n_routes, tavg))
 
 ##--- splitting data for validation ----
 
