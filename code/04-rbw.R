@@ -44,6 +44,16 @@ areas <- polygons |>
 areas |>
   summary()
 
+##--- percentage of zeros and missing ----
+
+my_dt |>
+  summarise(zeros =
+              sprintf("%d (%.2f)", sum(y == 0, na.rm = TRUE),
+                      100 * sum(y == 0, na.rm = TRUE) / n()),
+            missing =
+              sprintf("%d (%.2f)", sum(is.na(y)),
+                      100 * mean(is.na(y))))
+
 ##--- splitting data for validation ----
 
 ## reserving 5 years for forecast assessment
@@ -391,8 +401,8 @@ bind_rows(
     mutate(model = "DRM (rec)"),
     bind_rows(fitted_surv, proj_surv) |>
     mutate(model = "DRM (surv)"),
-    bind_rows(fitted_rs, proj_rs) |>
-    mutate(model = "DRM (rec+surv)"),
+    ## bind_rows(fitted_rs, proj_rs) |>
+    ## mutate(model = "DRM (rec+surv)"),
     bind_rows(fitted_sdm, proj_sdm) |>
     mutate(model = "SDM")
 ) |>
@@ -431,8 +441,8 @@ ggsave(filename = "overleaf/img/forecast_rbw.pdf",
 bind_rows(
     bind_rows(fitted_rec, proj_rec) |>
     mutate(model = "DRM (rec)"),
-    bind_rows(fitted_rs, proj_rs) |>
-    mutate(model = "DRM (rec+surv)"),
+    ## bind_rows(fitted_rs, proj_rs) |>
+    ## mutate(model = "DRM (rec+surv)"),
     bind_rows(fitted_surv, proj_surv) |>
     mutate(model = "DRM (surv)"),
     bind_rows(fitted_sdm, proj_sdm) |>
@@ -565,7 +575,7 @@ ggsave(filename = "overleaf/img/rec_surv_rbw.pdf",
 ##--- ** SST that optimizes recruitment ----
 
 betas_rec <-
-  draws(drm_rs, variables = "beta_r",
+  draws(drm_rec, variables = "beta_r",
         format = "matrix")
 
 max_quad_x(betas_rec[, 2], betas_rec[, 3],
