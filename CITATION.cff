@@ -1,0 +1,54 @@
+  cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "drmr: An R package with pre-compiled cmdstan code for dynamic range models"
+type: software
+version: 1.1.3
+date-released: 2026-12-17
+license: GPL-3.0-or-later
+repository-code: "https://github.com/pinskylab/drmr"
+url: "https://pinskylab.github.io/drmr/"
+abstract: >-
+  drmr is an R package for building, fitting, evaluating, and forecasting
+  age-structured dynamic range models within a user-friendly Bayesian
+  framework via MCMC and Variational Inference algorithms available in Stan.
+authors:
+  - given-names: Lucas
+    family-names: da Cunha Godoy
+    email: lcgodoy@uc.cl
+    orcid: "https://orcid.org/0000-0003-4265-972X"
+    affiliation: "University of California Santa Cruz; Pontificia Universidad Católica de Chile"
+  - given-names: Alexa
+    family-names: Fredston
+    affiliation: "University of California Santa Cruz"
+  - given-names: R. M. W. J.
+    family-names: Bandara
+    affiliation: "Rutgers University"
+  - given-names: Mark
+    family-names: Morales
+    affiliation: "University of Virginia"
+  - given-names: Malin L.
+    family-names: Pinsky
+    email: mpinsky@ucsc.edu
+    orcid: "https://orcid.org/0000-0002-8523-8952"
+    affiliation: "University of California Santa Cruz"
+preferred-citation:
+  type: article
+  title: "drmr: A Bayesian approach to Dynamic Range Models in R"
+  authors:
+    - given-names: Lucas
+      family-names: da Cunha Godoy
+      email: lcgodoy@uc.cl
+      orcid: "https://orcid.org/0000-0003-4265-972X"
+    - given-names: Alexa
+      family-names: Fredston
+    - given-names: R. M. W. J.
+      family-names: Bandara
+    - given-names: Mark
+      family-names: Morales
+    - given-names: Malin L.
+      family-names: Pinsky
+      email: mpinsky@ucsc.edu
+      orcid: "https://orcid.org/0000-0002-8523-8952"
+  year: 2026
+  month: 12
+  url: "https://pinskylab.github.io/drmr/"

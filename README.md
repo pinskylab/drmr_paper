@@ -1,5 +1,7 @@
 ## `drmr`: A Bayesian approach to Dynamic Range Models in R
 
+[![DOI](https://zenodo.org/badge/github/956235822.svg)](https://doi.org/10.5281/zenodo.25540962)
+
 This repository provides the R code and data to reproduce the results for the
 paper, "`drmr`: A Bayesian approach to Dynamic Range Models in R."
 
